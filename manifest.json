@@ -1,0 +1,18 @@
+{
+  "name": "GeoCep Arazi",
+  "short_name": "GeoCep",
+  "description": "Mobil saha jeolojisi, GPS haritasi, kayac tani ve rapor uygulamasi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f3",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

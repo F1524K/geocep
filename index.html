@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f766e">
+    <title>GeoCep Arazi | Mobil Saha Jeolojisi</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Uygulama menusu">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <strong>GeoCep Arazi</strong>
+            <small>Hazırlayan: Faik Can Kahya</small>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Ana bolumler">
+          <a href="#launch" class="active" data-section-link><span class="nav-icon">G</span><span>Giriş</span></a>
+          <a href="#dashboard" data-section-link><span class="nav-icon">P</span><span>Panel</span></a>
+          <a href="#map" data-section-link><span class="nav-icon">M</span><span>Harita</span></a>
+          <a href="#fieldbook" data-section-link><span class="nav-icon">S</span><span>Saha</span></a>
+          <a href="#identify" data-section-link><span class="nav-icon">T</span><span>Tanı</span></a>
+          <a href="#analysis" data-section-link><span class="nav-icon">K</span><span>Kesit</span></a>
+          <a href="#education" data-section-link><span class="nav-icon">E</span><span>Eğitim</span></a>
+          <a href="#report" data-section-link><span class="nav-icon">R</span><span>Rapor</span></a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="status-dot"></span>
+          <span id="storageStatus">IndexedDB + yerel kayıt hazır</span>
+        </div>
+      </aside>
+
+      <main>
+        <section id="launch" class="section launch-section" data-section>
+          <div class="launch-copy">
+            <p class="eyebrow">Mobil arazi modu</p>
+            <h1>GeoCep Arazi</h1>
+            <p class="hero-text">
+              Telefonda tek elle kullanılabilecek sade saha defteri, GPS haritası, numune takibi ve rapor hazırlama aracı.
+            </p>
+            <p class="creator-chip">Hazırlayan: <strong>Faik Can Kahya</strong></p>
+            <div class="premium-hud" aria-label="Canlı saha göstergeleri">
+              <article>
+                <span>GPS</span>
+                <strong id="hudGps">Hazır</strong>
+              </article>
+              <article>
+                <span>Son numune</span>
+                <strong id="hudSample">-</strong>
+              </article>
+              <article>
+                <span>Çevrimdışı</span>
+                <strong id="hudOffline">Aktif</strong>
+              </article>
+            </div>
+            <div class="hero-actions">
+              <button class="primary-action" type="button" data-scroll-target="fieldbook">Sahaya Başla</button>
+              <button class="ghost-action" type="button" data-scroll-target="map">Haritayı Aç</button>
+              <button class="ghost-action" type="button" data-scroll-target="dashboard">Projeler</button>
+            </div>
+          </div>
+
+          <div class="launch-board" aria-label="Arazi hızlı başlangıç">
+            <div class="field-visual" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+              <b></b>
+            </div>
+            <div class="launch-status">
+              <article>
+                <span>Aktif proje</span>
+                <strong id="launchActiveProject">-</strong>
+              </article>
+              <article>
+                <span>Kayıt</span>
+                <strong id="launchRecordCount">0</strong>
+              </article>
+              <article>
+                <span>Risk</span>
+                <strong id="launchRiskLevel">Düşük</strong>
+              </article>
+            </div>
+            <div class="field-flow">
+              <strong>Arazi akışı</strong>
+              <ol>
+                <li>GPS ile konumu al</li>
+                <li>Gözlem ve numuneyi kaydet</li>
+                <li>Haritada fay/sınır çiz</li>
+                <li>Raporu dışa aktar</li>
+              </ol>
+            </div>
+            <div class="mode-dock" aria-label="GeoCep saha modları">
+              <button type="button" data-scroll-target="map"><span>01</span> Harita Modu</button>
+              <button type="button" data-scroll-target="fieldbook"><span>02</span> Gözlem Modu</button>
+              <button type="button" data-scroll-target="fieldbook"><span>03</span> Numune Modu</button>
+              <button type="button" data-scroll-target="identify"><span>04</span> Tanı Modu</button>
+              <button type="button" data-scroll-target="report"><span>05</span> Rapor Modu</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="dashboard" class="section hero-section" data-section>
+          <div class="hero-copy">
+            <p class="eyebrow">Çalışma alanı</p>
+            <h1>GeoCep</h1>
+            <p class="hero-text">
+              GPS, OpenStreetMap, saha defteri, kayaç tanılama, kesit, stratigrafi, eğitim modu ve profesyonel raporu tek ekranda birleştiren uygulama.
+            </p>
+            <div class="hero-actions">
+              <button class="primary-action" type="button" data-scroll-target="fieldbook">Yeni Kayıt</button>
+              <button class="ghost-action" type="button" data-scroll-target="map">Haritayı Aç</button>
+              <button class="ghost-action" type="button" data-scroll-target="report">Raporu Aç</button>
+            </div>
+          </div>
+
+          <div class="project-panel">
+            <div class="panel-title">
+              <div>
+                <p class="eyebrow">Proje alanı</p>
+                <h2>Çalışma Yönetimi</h2>
+              </div>
+            </div>
+            <label>
+              Aktif proje
+              <select id="projectSelect"></select>
+            </label>
+            <label>
+              Yeni proje adı
+              <input id="projectName" type="text" placeholder="Örn. Ankara Kuzey Saha Çalışması">
+            </label>
+            <div class="form-actions">
+              <button class="primary-action" type="button" id="createProject">Proje Ekle</button>
+              <button class="ghost-action" type="button" id="renameProject">Adı Güncelle</button>
+              <button class="danger-action" type="button" id="deleteProject">Projeyi Sil</button>
+            </div>
+            <div class="form-actions">
+              <button class="ghost-action" type="button" id="exportAllJson">Tam Yedek</button>
+              <button class="ghost-action" type="button" id="importJson">Yedek İçe Al</button>
+              <input id="importFile" type="file" accept="application/json,.json" hidden>
+            </div>
+            <div class="project-note">
+              <strong id="activeProjectName">-</strong>
+              <p>Kayıtlar, harita çizimleri ve stratigrafi bu proje altında saklanır.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section stats-band" aria-label="Saha ozeti">
+          <article>
+            <span id="statRecords">0</span>
+            <p>Kayıt</p>
+          </article>
+          <article>
+            <span id="statSamples">0</span>
+            <p>Numune</p>
+          </article>
+          <article>
+            <span id="statAvgDip">0°</span>
+            <p>Ort. Eğim</p>
+          </article>
+          <article>
+            <span id="statFeatures">0</span>
+            <p>Harita Çizimi</p>
+          </article>
+          <article>
+            <span id="statStrata">0</span>
+            <p>Stratigrafi</p>
+          </article>
+          <article>
+            <span id="statRisk">Düşük</span>
+            <p>Saha Riski</p>
+          </article>
+        </section>
+
+        <section id="map" class="section map-layout" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">OpenStreetMap destekli saha haritasi</p>
+            <h2>GPS, Örnek Noktası, Fay ve Alan Çizimi</h2>
+          </div>
+
+          <div class="map-workspace">
+            <div class="map-frame">
+              <div id="osmMap" aria-label="OpenStreetMap jeoloji haritasi"></div>
+              <canvas id="fallbackMap" width="980" height="620" aria-label="Çevrimdışı harita taslağı"></canvas>
+            </div>
+
+            <aside class="tool-panel" aria-label="Harita araçları">
+              <h3>Harita Araçları</h3>
+              <label class="tool-label">
+                Harita tabanı
+                <select id="baseLayer">
+                  <option value="osm">Standart</option>
+                  <option value="topo">Topoğrafik</option>
+                  <option value="satellite">Uydu</option>
+                </select>
+              </label>
+              <div class="segmented-tools" role="group" aria-label="Çizim modu">
+                <button class="tool-button active" type="button" data-map-tool="select">Seç</button>
+                <button class="tool-button" type="button" data-map-tool="sample">Nokta</button>
+                <button class="tool-button" type="button" data-map-tool="fault">Fay</button>
+                <button class="tool-button" type="button" data-map-tool="boundary">Sınır</button>
+                <button class="tool-button" type="button" data-map-tool="landslide">Heyelan</button>
+              </div>
+              <div class="form-actions">
+                <button class="ghost-action" type="button" id="finishFeature">Çizimi Bitir</button>
+                <button class="ghost-action" type="button" id="clearDraft">Taslağı Sil</button>
+                <button class="ghost-action" type="button" id="locateOnMap">GPS Git</button>
+              </div>
+              <div class="form-actions">
+                <button class="ghost-action" type="button" id="exportGeoJson">GeoJSON</button>
+                <button class="ghost-action" type="button" id="exportKml">KML</button>
+              </div>
+              <div class="map-readout">
+                <strong id="mapReadoutTitle">Harita hazır</strong>
+                <p id="mapReadoutText">Nokta eklemek için "Nokta" modunu seçip haritaya tıklayın. Fay ve alanlar için art arda nokta ekleyip çizimi bitirin.</p>
+              </div>
+              <h3>Çizimler</h3>
+              <div id="featureList" class="compact-list"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="fieldbook" class="section fieldbook-grid" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">Gelismis saha defteri</p>
+            <h2>Gözlem, Fotoğraf, Sesli Not ve Ölçüm</h2>
+          </div>
+
+          <form id="recordForm" class="record-form" autocomplete="off">
+            <div class="capture-steps full" aria-label="Yeni saha kaydı akışı">
+              <span>1 Konum</span>
+              <span>2 Kayaç</span>
+              <span>3 Ölçüm</span>
+              <span>4 Medya</span>
+              <span>5 Kaydet</span>
+            </div>
+            <div class="form-mode full" id="recordFormMode">Yeni saha kaydı</div>
+            <input id="recordId" name="recordId" type="hidden">
+            <label>
+              Kayıt başlığı
+              <input id="title" name="title" type="text" required placeholder="KD-12 yol yarmasi">
+            </label>
+            <label>
+              Kayaç türü
+              <select id="rockType" name="rockType">
+                <option value="Kirectasi">Kireçtaşı</option>
+                <option value="Kumtasi">Kumtaşı</option>
+                <option>Bazalt</option>
+                <option value="Seyl">Şeyl</option>
+                <option>Granit</option>
+                <option>Mermer</option>
+                <option value="Sist">Şist</option>
+                <option>Andezit</option>
+                <option>Konglomera</option>
+              </select>
+            </label>
+            <label>
+              Enlem
+              <input id="lat" name="lat" type="number" step="0.000001" value="39.920770">
+            </label>
+            <label>
+              Boylam
+              <input id="lng" name="lng" type="number" step="0.000001" value="32.854110">
+            </label>
+            <label>
+              Doğrultu
+              <input id="strike" name="strike" type="number" min="0" max="359" value="42">
+            </label>
+            <label>
+              Eğim
+              <input id="dip" name="dip" type="number" min="0" max="90" value="18">
+            </label>
+            <label>
+              Risk durumu
+              <select id="risk" name="risk">
+                <option value="Dusuk">Düşük</option>
+                <option>Orta</option>
+                <option value="Yuksek">Yüksek</option>
+              </select>
+            </label>
+            <label>
+              Numune kodu
+              <span class="inline-field">
+                <input id="sampleCode" name="sampleCode" type="text" placeholder="GC-001">
+                <button class="icon-button" type="button" id="autoCode" title="Otomatik kod" aria-label="Otomatik kod">#</button>
+              </span>
+            </label>
+            <label>
+              Tane boyu
+              <select id="fieldGrain" name="fieldGrain">
+                <option>Ince</option>
+                <option>Orta</option>
+                <option>Iri</option>
+                <option>Kristalli</option>
+              </select>
+            </label>
+            <label>
+              Renk
+              <input id="fieldColor" name="fieldColor" type="text" placeholder="Açık gri, koyu yeşil">
+            </label>
+            <label>
+              Litoloji / birim
+              <input id="unitName" name="unitName" type="text" placeholder="Alt kireçtaşı üyesi">
+            </label>
+            <label>
+              Fosil / mineral
+              <input id="fossil" name="fossil" type="text" placeholder="Fosil yok, kalsit damarlı">
+            </label>
+            <label class="full">
+              Gözlem notu
+              <textarea id="notes" name="notes" rows="5" placeholder="Tabakalanma belirgin, eklem setleri ölçüldü."></textarea>
+            </label>
+            <label class="full">
+              Fotoğraf
+              <input id="photo" name="photo" type="file" accept="image/*">
+            </label>
+            <div class="media-row full">
+              <button class="ghost-action" type="button" id="openAnnotator">Fotoğraf İşaretle</button>
+              <button class="ghost-action" type="button" id="startAudio">Ses Kaydı Başlat</button>
+              <button class="ghost-action" type="button" id="stopAudio" disabled>Ses Kaydı Durdur</button>
+              <span id="audioStatus">Sesli not yok</span>
+            </div>
+            <div class="form-actions full">
+              <button class="primary-action" type="submit" id="submitRecord">Kaydı Ekle</button>
+              <button class="ghost-action" type="button" id="cancelEdit" hidden>Düzenlemeyi Bitir</button>
+              <button class="ghost-action" type="button" id="useLocation">Konum Al</button>
+              <button class="danger-action" type="button" id="clearRecords">Kayıtları Temizle</button>
+            </div>
+          </form>
+
+          <div class="records-panel">
+            <div class="panel-title">
+              <h3>Kayıtlar</h3>
+              <div class="button-row">
+                <button class="ghost-action compact-action" id="exportJson" type="button">Proje JSON</button>
+                <button class="ghost-action compact-action" type="button" data-scroll-target="dashboard">Yedek</button>
+              </div>
+            </div>
+            <div class="record-filters" aria-label="Kayıt filtreleri">
+              <input id="recordSearch" type="search" placeholder="Kod, başlık, not ara">
+              <select id="rockFilter">
+                <option value="">Tüm kayaçlar</option>
+                <option value="Kirectasi">Kireçtaşı</option>
+                <option value="Kumtasi">Kumtaşı</option>
+                <option>Bazalt</option>
+                <option value="Seyl">Şeyl</option>
+                <option>Granit</option>
+                <option>Mermer</option>
+                <option value="Sist">Şist</option>
+                <option>Andezit</option>
+                <option>Konglomera</option>
+              </select>
+              <select id="riskFilter">
+                <option value="">Tüm riskler</option>
+                <option value="Dusuk">Düşük</option>
+                <option>Orta</option>
+                <option value="Yuksek">Yüksek</option>
+              </select>
+              <select id="mediaFilter">
+                <option value="">Tüm kayıtlar</option>
+                <option value="photo">Fotoğraflı</option>
+                <option value="audio">Sesli notlu</option>
+              </select>
+              <button class="ghost-action compact-action" type="button" id="clearFilters">Temizle</button>
+            </div>
+            <div id="recordList" class="record-list"></div>
+          </div>
+
+          <div class="table-panel full-grid">
+            <div class="panel-title">
+              <h3>Doğrultu / Eğim Tablosu</h3>
+              <button class="ghost-action" type="button" id="exportCsv">CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Kod</th>
+                    <th>Kayaç</th>
+                    <th>Doğrultu</th>
+                    <th>Eğim</th>
+                    <th>Konum</th>
+                    <th>Risk</th>
+                  </tr>
+                </thead>
+                <tbody id="measurementTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="identify" class="section identify-layout" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">Kayaç ve mineral tanı</p>
+            <h2>Gözleme Dayalı Açıklamalı Öneri</h2>
+          </div>
+
+          <form id="identifyForm" class="identify-form">
+            <label>
+              Tane boyu
+              <select id="grain">
+                <option value="fine">İnce</option>
+                <option value="medium">Orta</option>
+                <option value="coarse">Iri</option>
+                <option value="crystalline">Kristalli / camsı</option>
+              </select>
+            </label>
+            <label>
+              Asit tepkisi
+              <select id="acid">
+                <option value="none">Yok</option>
+                <option value="weak">Zayıf</option>
+                <option value="strong">Güçlü</option>
+              </select>
+            </label>
+            <label>
+              Doku
+              <select id="texture">
+                <option value="layered">Tabakali</option>
+                <option value="vesicular">Gözenekli</option>
+                <option value="massive">Masif</option>
+                <option value="foliated">Yapraklanmali</option>
+                <option value="clastic">Kırıntılı</option>
+              </select>
+            </label>
+            <label>
+              Sertlik
+              <select id="hardness">
+                <option value="soft">Düşük</option>
+                <option value="medium">Orta</option>
+                <option value="hard">Yuksek</option>
+              </select>
+            </label>
+            <label>
+              Renk
+              <select id="colorCue">
+                <option value="light">Açık renk</option>
+                <option value="dark">Koyu renk</option>
+                <option value="red">Kirmizi / kahverengi</option>
+                <option value="green">Yeşil tonlu</option>
+              </select>
+            </label>
+            <label>
+              Parlaklik
+              <select id="luster">
+                <option value="dull">Mat</option>
+                <option value="glassy">Camsi</option>
+                <option value="metallic">Metalik</option>
+                <option value="pearly">Inci parlakligi</option>
+              </select>
+            </label>
+            <label>
+              Çizgi rengi
+              <select id="streak">
+                <option value="white">Beyaz</option>
+                <option value="gray">Gri</option>
+                <option value="red">Kirmizi</option>
+                <option value="black">Siyah</option>
+              </select>
+            </label>
+            <label>
+              Manyetiklik
+              <select id="magnetism">
+                <option value="none">Yok</option>
+                <option value="weak">Zayıf</option>
+                <option value="strong">Güçlü</option>
+              </select>
+            </label>
+            <button class="primary-action full" type="submit">Analiz Et</button>
+          </form>
+
+          <div class="identify-result" id="identifyResult">
+            <span class="result-icon">T</span>
+            <h3>Öneri bekleniyor</h3>
+            <p>Gözlem seçimlerini yapıp analiz başlatın. Sistem sonucu gerekçeleriyle birlikte açıklar.</p>
+          </div>
+
+          <div class="mineral-panel full-grid">
+            <div class="panel-title">
+              <h3>Mineral Tanı Kartları</h3>
+              <input id="mineralSearch" type="search" placeholder="Mineral ara">
+            </div>
+            <div id="mineralCards" class="card-grid"></div>
+          </div>
+        </section>
+
+        <section id="analysis" class="section analysis-layout" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">Kesit ve stratigrafi</p>
+            <h2>Verilerden Jeolojik Yorum</h2>
+          </div>
+
+          <div class="analysis-panel">
+            <div class="panel-title">
+              <h3>Jeolojik Kesit Taslağı</h3>
+              <button class="ghost-action" type="button" id="redrawSection">Yenile</button>
+            </div>
+            <canvas id="sectionCanvas" width="980" height="420" aria-label="Jeolojik kesit taslağı"></canvas>
+          </div>
+
+          <div class="analysis-panel">
+            <div class="panel-title">
+              <h3>Stratigrafik Kolon</h3>
+              <button class="danger-action" type="button" id="clearStrata">Temizle</button>
+            </div>
+            <form id="strataForm" class="mini-form">
+              <input id="strataName" type="text" placeholder="Birim adı" required>
+              <input id="strataAge" type="text" placeholder="Yaş">
+              <input id="strataThickness" type="number" min="1" value="25" placeholder="m">
+              <select id="strataLithology">
+                <option>Kirectasi</option>
+                <option>Kumtasi</option>
+                <option>Bazalt</option>
+                <option>Seyl</option>
+                <option>Granit</option>
+              </select>
+              <input id="strataFossil" type="text" placeholder="Fosil / not">
+              <button class="primary-action" type="submit">Ekle</button>
+            </form>
+            <canvas id="strataCanvas" width="520" height="560" aria-label="Stratigrafik kolon"></canvas>
+            <div id="strataList" class="compact-list"></div>
+          </div>
+        </section>
+
+        <section id="education" class="section education-layout" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">Eğitim modu</p>
+            <h2>Jeoloji Kartlari, Zaman Cetveli ve Quiz</h2>
+          </div>
+
+          <div class="timeline-panel">
+            <h3>Jeolojik Zaman Cetveli</h3>
+            <div class="timeline">
+              <div><span>Prekambriyen</span><small>4.6 milyar - 541 milyon yil</small></div>
+              <div><span>Paleozoyik</span><small>Kambriyen, Devoniyen, Permiyen</small></div>
+              <div><span>Mezozoyik</span><small>Triyas, Jura, Kretase</small></div>
+              <div><span>Senozoyik</span><small>Paleojen, Neojen, Kuvaterner</small></div>
+            </div>
+          </div>
+
+          <div class="lesson-grid">
+            <article>
+              <h3>Fay</h3>
+              <p>Kaya kutlelerinin kirilarak birbirine gore yer degistirdigi yapidir. Deprem uretme potansiyeli tasir.</p>
+            </article>
+            <article>
+              <h3>Volkanizma</h3>
+              <p>Magma ve lav faaliyetleriyle olusan surectir. Bazalt, andezit ve tuf gibi kaya tipleriyle iliskilidir.</p>
+            </article>
+            <article>
+              <h3>Fosil</h3>
+              <p>Geçmiş canlılara ait iz veya kalıntılardır. Tortul kayaçların yaş ve ortam yorumunda kullanılır.</p>
+            </article>
+            <article>
+              <h3>Turkiye Jeolojisi</h3>
+              <p>Aktif tektonik kusaklar, Kuzey Anadolu Fayi, Dogu Anadolu Fayi ve genis volkanik alanlarla karakteristiktir.</p>
+            </article>
+          </div>
+
+          <div class="quiz-panel">
+            <div class="panel-title">
+              <h3>Mini Quiz</h3>
+              <span class="badge" id="quizScore">0 / 0</span>
+            </div>
+            <div id="quizBox"></div>
+          </div>
+        </section>
+
+        <section id="report" class="section report-layout" data-section>
+          <div class="section-heading">
+            <p class="eyebrow">Profesyonel rapor</p>
+            <h2>PDF, Word ve HTML Ciktisi</h2>
+          </div>
+
+          <div class="report-actions">
+            <button class="primary-action" type="button" id="generateReport">Rapor Oluştur</button>
+            <button class="ghost-action" type="button" id="copyReport">Kopyala</button>
+            <button class="ghost-action" type="button" id="printReport">PDF Yazdır</button>
+            <button class="ghost-action" type="button" id="downloadDoc">Word İndir</button>
+            <button class="ghost-action" type="button" id="downloadHtml">HTML İndir</button>
+          </div>
+
+          <article id="reportPaper" class="report-paper">
+            <h3>GeoCep Saha Raporu</h3>
+            <p class="report-meta">Hazırlayan: Faik Can Kahya</p>
+            <div id="reportContent">
+              <p>Henüz rapor oluşturulmadı.</p>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-command" aria-label="Hızlı saha komutları">
+      <button type="button" data-scroll-target="launch">Ana</button>
+      <button type="button" data-scroll-target="map">Harita</button>
+      <button class="quick-plus" type="button" data-scroll-target="fieldbook">+</button>
+      <button type="button" data-scroll-target="identify">Tanı</button>
+      <button type="button" data-scroll-target="report">Rapor</button>
+    </nav>
+
+    <div class="modal" id="annotatorModal" aria-hidden="true">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Fotoğraf işaretleme">
+        <div class="panel-title">
+          <h3>Fotoğraf İşaretleme</h3>
+          <button class="icon-button" type="button" id="closeAnnotator" aria-label="Kapat">X</button>
+        </div>
+        <canvas id="annotatorCanvas" width="980" height="620" aria-label="Fotoğraf işaretleme alanı"></canvas>
+        <div class="form-actions">
+          <button class="ghost-action" type="button" id="clearAnnotation">İşaretleri Sil</button>
+          <button class="primary-action" type="button" id="saveAnnotation">İşaretli Fotoğrafı Kaydet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
